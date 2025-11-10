@@ -1,9 +1,11 @@
-﻿using System;
+﻿using MauiFit.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace MauiFit.ViewModels
 {
@@ -13,7 +15,7 @@ namespace MauiFit.ViewModels
         public event PropertyChangedEventHandler PropertyChanged;
 
         string descricao, observacoes;
-        int id;
+        int Id;
         DateTime data;
         double? peso;
 
@@ -21,8 +23,7 @@ namespace MauiFit.ViewModels
         {
             set
             {
-                int id_parametro = Convert.ToInt32(
-                    Uri.UnescapeDataString( value ));
+                int id_parametro = Convert.ToInt32(Uri.UnescapeDataString( value ));
 
                 VerAtividade.Execute(id_parametro);
             }
@@ -46,6 +47,70 @@ namespace MauiFit.ViewModels
                 observacoes = value;
                 PropertyChanged(this, new PropertyChangedEventArgs("Observacoes"));
             }
+        }
+        public double? Peso
+        {
+            get => peso;
+            set
+            {
+                peso = value;
+                PropertyChanged(this, new PropertyChangedEventArgs("Peso"));
+            }
+        }
+        public DateTime Data
+        {
+            get => data;
+            set
+            {
+                data = value;
+                PropertyChanged(this, new PropertyChangedEventArgs("Data"));
+            }
+        }
+        public ICommand NovaAtividade
+        {
+            get => new Command(() =>
+            {
+                Id = 0;
+                Descricao = String.Empty;
+                Data = DateTime.Now;
+                Peso = null;
+                Observacoes = String.Empty;
+            });
+        }
+
+        public ICommand SalvarAtividade
+        {
+            get => new Command(async () =>
+            {
+                try
+                {
+                    Atividade a = new()
+                    {
+                        Descricao = this.Descricao,
+                        Data = this.Data,
+                        Peso = this.Peso,
+                        Observacoes = this.Observacoes
+                    };
+
+                    if (this.Id == 0)
+                    {
+                        await App.Database.Insert(a);
+                    }
+                    else
+                    {
+                        a.Id = this.Id;
+                        await App.Database.Update(a);
+                    }
+
+                    await Shell.Current.DisplayAlert("Beleza!", "Atividade Salva!", "OK");
+
+                    await Shell.Current.GoToAsync("//MinhasAtividades");
+                }
+                catch (Exception ex)
+                {
+                    await Shell.Current.DisplayAlert("Ops", ex.Message, "OK");
+                }
+            });
         }
     }
 }
