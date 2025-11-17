@@ -112,5 +112,27 @@ namespace MauiFit.ViewModels
                 }
             });
         }
+
+            public ICommand VerAtividade
+            {
+            get => new Command<int>(async (int id) =>
+            {
+                try
+                {
+                    Atividade model = await App.Database.GetById(id);
+
+                    this.Id = model.Id;
+                    this.Descricao = model.Descricao;
+                    this.Peso = model.Peso;
+                    this.Data = model.Data;
+                    this.Observacoes = model.Observacoes;
+                }
+                catch (Exception ex)
+                {
+                    await Shell.Current.DisplayAlert(Observacoes, ex.Message, "OK");
+                }
+            });
+            }
+        }
     }
-}
+
